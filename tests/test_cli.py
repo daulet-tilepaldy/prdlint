@@ -38,3 +38,13 @@ def test_main_returns_0_for_warnings_only(tmp_path, monkeypatch):
     prd.write_text("# Title\n", encoding="utf-8")
     monkeypatch.setattr("prdlint.linter.RULES", [lambda text: [Finding("WARN", "hmm", 1)]])
     assert main([str(prd)]) == 0
+
+
+def test_main_reports_unmeasured_goals_without_failing(tmp_path, capsys):
+    prd = tmp_path / "prd.md"
+    prd.write_text("## Goals\nImprove speed.\n## Metrics\n90%\n", encoding="utf-8")
+    assert main([str(prd)]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "line 1: WARN Goals section has no number",
+        "0 errors, 1 warning",
+    ]

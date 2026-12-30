@@ -1,5 +1,10 @@
+from pathlib import Path
+
 from prdlint.cli import main
 from prdlint.findings import Finding
+
+EXAMPLES = Path(__file__).parent.parent / "examples"
+FULL_PRD = "# Title\n## Problem\n## Goals\n## Scope\n## Acceptance criteria\n"
 
 
 def test_main_prints_headings(tmp_path, capsys):
@@ -18,8 +23,22 @@ def test_main_returns_2_for_missing_file(tmp_path, capsys):
 
 def test_main_returns_0_and_prints_summary_without_findings(tmp_path, capsys):
     prd = tmp_path / "prd.md"
-    prd.write_text("# Title\n", encoding="utf-8")
+    prd.write_text(FULL_PRD, encoding="utf-8")
     assert main([str(prd)]) == 0
+    assert "0 errors, 0 warnings" in capsys.readouterr().out
+
+
+def test_main_reports_missing_sections_with_exit_code_1(tmp_path, capsys):
+    prd = tmp_path / "prd.md"
+    prd.write_text("# Title\n## Problem\n", encoding="utf-8")
+    assert main([str(prd)]) == 1
+    out = capsys.readouterr().out
+    assert 'ERROR missing required section "Scope"' in out
+    assert "3 errors, 0 warnings" in out
+
+
+def test_sample_prd_has_no_findings(capsys):
+    assert main([str(EXAMPLES / "sample-prd.md")]) == 0
     assert "0 errors, 0 warnings" in capsys.readouterr().out
 
 

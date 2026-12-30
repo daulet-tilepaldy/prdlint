@@ -4,7 +4,7 @@ from prdlint.cli import main
 from prdlint.findings import Finding
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
-FULL_PRD = "# Title\n## Problem\n## Goals\n## Scope\n## Acceptance criteria\n"
+FULL_PRD = "# Title\n## Problem\n## Goals\nReduce searches by 30%.\n## Scope\n## Acceptance criteria\n"
 
 
 def test_main_prints_headings(tmp_path, capsys):
@@ -57,3 +57,15 @@ def test_main_returns_0_for_warnings_only(tmp_path, monkeypatch):
     prd.write_text("# Title\n", encoding="utf-8")
     monkeypatch.setattr("prdlint.linter.RULES", [lambda text: [Finding("WARN", "hmm", 1)]])
     assert main([str(prd)]) == 0
+
+
+def test_main_warns_about_goals_without_number_and_still_returns_0(tmp_path, capsys):
+    prd = tmp_path / "prd.md"
+    prd.write_text(
+        "# Title\n## Problem\n## Goals\nMake it better.\n## Scope\n## Acceptance criteria\n",
+        encoding="utf-8",
+    )
+    assert main([str(prd)]) == 0
+    out = capsys.readouterr().out
+    assert 'line 3: WARN section "Goals" has no number' in out
+    assert "0 errors, 1 warning" in out

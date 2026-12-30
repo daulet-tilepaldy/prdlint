@@ -1,7 +1,7 @@
 from prdlint.findings import sort_findings
-from prdlint.rules import check_required_sections
+from prdlint.rules import check_measurable_goals, check_required_sections
 
-RULES = [check_required_sections]
+RULES = [check_required_sections, check_measurable_goals]
 
 
 def lint(text, rules=None):
